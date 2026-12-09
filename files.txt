@@ -1,0 +1,13 @@
+apps/calc.lua
+apps/chat.lua
+apps/clock.lua
+apps/control.lua
+apps/exec.lua
+apps/mine.lua
+apps/notepad.lua
+apps/paint.lua
+apps/reversi.lua
+apps/setup.lua
+apps/sysmon.lua
+apps/term.lua
+init.lua
