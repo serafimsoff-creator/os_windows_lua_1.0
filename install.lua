@@ -12,7 +12,7 @@ if not component.isAvailable("internet") then
   return
 end
 
-local BASE_URL = "https://r".."aw.github".."https://usercontent.com"..USER.."/"..REPO.."/"..BRANCH.."/"
+local BASE_URL = "https://raw"..string.char(46).."githubusercontent"..string.char(46).."com/"..USER.."/"..REPO.."/"..BRANCH.."/"
 
 local function download(url)
   local ok, req = pcall(internet.request, url)
