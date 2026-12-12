@@ -10,4 +10,5 @@ apps/reversi.lua
 apps/setup.lua
 apps/sysmon.lua
 apps/term.lua
+apps/update.lua
 init.lua
