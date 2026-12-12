@@ -108,8 +108,32 @@ _G.OS = {
   isTier1 = isTier1,
   bootAddr = bootAddr,
   bootFS = bootFS,
+  timeOffset = 0,
+  timeMode = "real",
   PAL = palette
 }
+
+if bootFS and bootFS.exists("/time.cfg") then
+  local hf = bootFS.open("/time.cfg", "r")
+  if hf then
+    local cfg = bootFS.read(hf, math.huge) or ""
+    bootFS.close(hf)
+    OS.timeOffset = tonumber(cfg:match("offset=([%-0-9]+)")) or 0
+    OS.timeMode = cfg:match("mode=([a-z]+)") or "real"
+  end
+end
+
+function OS.getTimeString()
+  if OS.timeMode == "game" then
+    local gt = math.floor((os.time() / 1000 + 6) % 24 * 60)
+    return string.format("%02d:%02d", math.floor(gt / 60) % 24, gt % 60)
+  elseif os and os.date and os.time then
+    return os.date("%H:%M", os.time() + (OS.timeOffset or 0) * 3600)
+  else
+    local up = math.floor(computer.uptime()) + (OS.timeOffset or 0) * 3600
+    return string.format("%02d:%02d", math.floor(up / 3600) % 24, math.floor(up / 60) % 60)
+  end
+end
 
 function OS.rect(x, y, w, h, bg, fg, ch)
   ch = ch or " "
@@ -328,7 +352,7 @@ local function drawUI()
   if not isTier1 then
     if pct <= 20 then batFg = 0xAA0000 elseif pct <= 50 then batFg = 0x806000 else batFg = 0x006600 end
   end
-  local timeStr = (os and os.date) and os.date("%H:%M") or string.format("%02d:%02d", math.floor(computer.uptime() / 3600) % 24, math.floor(computer.uptime() / 60) % 60)
+  local timeStr = OS.getTimeString()
   local rightBlock = string.format("| %s | %s | PLPOS", batStr, timeStr)
   local rightX = W - unicode.len(rightBlock)
   OS.text(rightX, H, rightBlock, barFg, PAL.MENU_BG)
@@ -474,6 +498,9 @@ while true do
       end
 
     elseif y == H then
+      if x >= W - 20 then
+        OS.openApp("time")
+      end
       for _, mw in ipairs(minimized) do
         if mw._trayX and x >= mw._trayX[1] and x <= mw._trayX[2] then OS.openApp(mw.id) break end
       end

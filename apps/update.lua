@@ -1,5 +1,5 @@
 -- ============================================================================
--- PLPOS 1.0 / 1.01 Full System Updater (/apps/update.lua)
+-- PLPOS 1.0 Full System Updater (/apps/update.lua — Anti-Cache)
 -- ============================================================================
 
 local PAL = OS.PAL
@@ -26,6 +26,7 @@ function win:runUpdate()
   local USER = "serafimsoff-creator"
   local REPO = "plpos"
   local BRANCH = "main"
+  local nocache = "?t=" .. tostring(math.floor(computer.uptime() * 1000))
 
   local RAW_URL = "https://raw" .. dot .. "githubusercontent" .. dot .. "com/" .. USER .. "/" .. REPO .. "/" .. BRANCH .. "/"
   local API_URL = "https://api" .. dot .. "github" .. dot .. "com/repos/" .. USER .. "/" .. REPO .. "/git/trees/" .. BRANCH .. "?recursive=1"
@@ -48,8 +49,8 @@ function win:runUpdate()
     return data
   end
 
-  -- 1. Скачиваем /init.lua
-  local initCode = download(RAW_URL .. "init" .. dot .. "lua")
+  -- 1. Скачиваем свежий /init.lua в обход кэша
+  local initCode = download(RAW_URL .. "init" .. dot .. "lua" .. nocache)
   if not initCode or #initCode < 100 then
     self.status = "ERROR: Failed to download /init.lua!"
     computer.beep(300, 0.2)
@@ -64,7 +65,7 @@ function win:runUpdate()
   OS.bootFS.write(hInit, initCode)
   OS.bootFS.close(hInit)
 
-  -- 2. Скачиваем все файлы из /apps/
+  -- 2. Скачиваем все файлы из /apps/ в обход кэша
   local json = download(API_URL)
   if not json or json == "" then
     self.status = "WARNING: init.lua updated, API limit for /apps/"
@@ -79,7 +80,7 @@ function win:runUpdate()
   local appCount = 0
   for path in json:gmatch('"path"%s*:%s*"([^"]+)"') do
     if path:match("^apps/[^/]+%.lua$") then
-      local content = download(RAW_URL .. path)
+      local content = download(RAW_URL .. path .. nocache)
       if content and content ~= "" then
         local h = OS.bootFS.open("/" .. path, "w")
         if h then
@@ -115,7 +116,7 @@ function win:onClick(rx, ry)
 end
 
 function win:onKey(_, code)
-  if code == 28 then -- Enter
+  if code == 28 then
     self:runUpdate()
   end
 end
