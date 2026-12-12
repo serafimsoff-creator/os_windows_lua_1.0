@@ -1,5 +1,5 @@
 -- ============================================================================
--- MS-DOS Executive Pro (/apps/exec.lua)
+-- File Explorer Pro (/apps/exec.lua)
 -- ============================================================================
 
 local PAL = OS.PAL
@@ -22,7 +22,7 @@ local clipboard = {
 }
 
 local win = {
-  title = "MS-DOS Executive",
+  title = "File Explorer",
   drives = drives,
   driveIdx = 1,
   path = "/",

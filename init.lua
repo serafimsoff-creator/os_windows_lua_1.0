@@ -335,7 +335,7 @@ local function drawUI()
   if sysMenuOpen then
     OS.box(2, 2, 20, 8, PAL.MENU_BG, isTier1 and 0x000000 or PAL.BORDER)
     OS.text(4, 3, "Programs  >", barFg, PAL.MENU_BG)
-    OS.text(4, 4, "About Windows", barFg, PAL.MENU_BG)
+    OS.text(4, 4, "About PLPOS", barFg, PAL.MENU_BG)
     OS.text(4, 5, "Reboot PC", barFg, PAL.MENU_BG)
     OS.text(4, 6, "Shutdown PC", barFg, PAL.MENU_BG)
   end
