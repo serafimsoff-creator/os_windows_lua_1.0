@@ -27,14 +27,14 @@ function win:runUpdate()
   local function download(url)
     local ok, req = pcall(inet.request, url)
     if not ok or not req then return nil end
-    local data = ""
-    while true do
-      local chunk, err = req.read(math.huge)
-      if chunk then data = data .. chunk
-      elseif err then return nil
-      else break end
-    end
-    pcall(req.close)
+    local success, data = pcall(function()
+      local chunks = {}
+      for chunk in req do
+        chunks[#chunks + 1] = chunk
+      end
+      return table.concat(chunks)
+    end)
+    if not success then return nil end
     return data
   end
 
