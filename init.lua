@@ -321,32 +321,26 @@ local function drawUI()
   end
 
   OS.rect(1, H, W, 1, PAL.MENU_BG, barFg, " ")
-  local function drawB(x, y, g, fg)
-    local m, o = {{1,8},{2,16},{4,32},{64,128}}, ""
-    for cx = 1, #g[1], 2 do
-      local u = 0x2800
-      for r = 1, 4 do for k = 0, 1 do if g[r]:sub(cx+k, cx+k) == "#" then u = u + m[r][k+1] end end end
-      o = o .. unicode.char(u)
-    end
-    OS.text(x, y, o, fg, PAL.MENU_BG)
+  local curEn, maxEn = computer.energy() or 0, computer.maxEnergy() or 1
+  local pct = math.min(100, math.max(0, math.floor((curEn / maxEn) * 100 + 0.5)))
+  local batStr = string.format("BAT:%d%%", pct)
+  local batFg = barFg
+  if not isTier1 then
+    if pct <= 20 then batFg = 0xAA0000 elseif pct <= 50 then batFg = 0x806000 else batFg = 0x006600 end
   end
-  local hi, hm = (component.list("internet")() ~= nil), (component.list("modem")() ~= nil)
-  drawB(W-25, H, hi and {".##.","####","####",".##."} or {"#..#",".##.",".##.","#..#"}, isTier1 and barFg or (hi and 0x0066AA or 0x707070))
-  drawB(W-22, H, hm and {"####",".##.","..#.","..#."} or {"....","....","....","..#."}, isTier1 and barFg or (hm and 0x007700 or 0x707070))
-  local ce, me = computer.energy() or 0, computer.maxEnergy() or 1
-  local pct = math.min(100, math.max(0, math.floor((ce/me)*100+0.5)))
-  local fc = math.max(pct > 0 and 1 or 0, math.floor((pct+10)/20))
-  local mid = "#" .. string.rep("#", fc) .. string.rep(".", 5-fc) .. "##"
-  drawB(W-19, H, {"#######.", mid, mid, "#######."}, isTier1 and barFg or (pct<=25 and 0xAA0000 or (pct<=50 and 0x806000 or 0x007700)))
-  local ts = (os and os.date) and os.date("%H:%M") or string.format("%02d:%02d", math.floor(computer.uptime()/3600)%24, math.floor(computer.uptime()/60)%60)
-  OS.text(W-14, H, " "..ts.." | PLPOS", barFg, PAL.MENU_BG)
+  local timeStr = (os and os.date) and os.date("%H:%M") or string.format("%02d:%02d", math.floor(computer.uptime() / 3600) % 24, math.floor(computer.uptime() / 60) % 60)
+  local rightBlock = string.format("| %s | %s | PLPOS", batStr, timeStr)
+  local rightX = W - unicode.len(rightBlock)
+  OS.text(rightX, H, rightBlock, barFg, PAL.MENU_BG)
+  OS.text(rightX + 2, H, batStr, batFg, PAL.MENU_BG)
   local tx = 2
   for _, mw in ipairs(minimized) do
     local tag = "[" .. (mw.title or mw.id) .. "]"
-    if tx + unicode.len(tag) < W - 26 then
-      OS.text(tx, H, tag, barFg, PAL.MENU_BG); mw._trayX = {tx, tx + unicode.len(tag) - 1}; tx = tx + unicode.len(tag) + 1
+    if tx + unicode.len(tag) < rightX - 1 then
+      OS.text(tx, H, tag, barFg, PAL.MENU_BG)
+      mw._trayX = {tx, tx + unicode.len(tag) - 1}
+      tx = tx + unicode.len(tag) + 1
     end
-  end
   end
 
   if sysMenuOpen then
