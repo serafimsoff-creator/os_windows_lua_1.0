@@ -153,19 +153,10 @@ function OS.inRect(px, py, x, y, w, h)
 end
 
 function OS.splitLines(str)
-  if type(str) ~= "string" then str = tostring(str or "") end
+  str = tostring(str or "")
   local res = {}
-  local pos = 1
-  local len = #str
-  while pos <= len do
-    local nl = str:find("\n", pos, true)
-    if nl then
-      table.insert(res, str:sub(pos, nl - 1):gsub("\r$", ""))
-      pos = nl + 1
-    else
-      table.insert(res, str:sub(pos):gsub("\r$", ""))
-      break
-    end
+  for line in (str .. "\n"):gmatch("([^\r\n]*)\r?\n") do
+    table.insert(res, line)
   end
   if #res == 0 then res = {""} end
   return res
