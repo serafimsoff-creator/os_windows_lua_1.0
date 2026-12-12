@@ -2,6 +2,7 @@
 -- PLPOS 1.0 Modular Kernel v2.1 (Auto Tier 1/2/3 + Double Buffering)
 -- ============================================================================
 
+
 local gpu = component.proxy(component.list("gpu")())
 local screen = component.list("screen")()
 gpu.bind(screen)
@@ -353,7 +354,7 @@ local function drawUI()
     if pct <= 20 then batFg = 0xAA0000 elseif pct <= 50 then batFg = 0x806000 else batFg = 0x006600 end
   end
   local timeStr = OS.getTimeString()
-  local rightBlock = string.format("| %s | %s | PLPOS", batStr, timeStr)
+  local rightBlock = string.format("| %s | PLPOS", batStr)
   local rightX = W - unicode.len(rightBlock)
   OS.text(rightX, H, rightBlock, barFg, PAL.MENU_BG)
   OS.text(rightX + 2, H, batStr, batFg, PAL.MENU_BG)
@@ -498,9 +499,6 @@ while true do
       end
 
     elseif y == H then
-      if x >= W - 20 then
-        OS.openApp("time")
-      end
       for _, mw in ipairs(minimized) do
         if mw._trayX and x >= mw._trayX[1] and x <= mw._trayX[2] then OS.openApp(mw.id) break end
       end
