@@ -5,7 +5,7 @@
 local PAL = OS.PAL
 local win = {
   title = "System Updater",
-  status = "Ready to update entire OS (init.lua + all apps)."
+  status = "Press [Update All] or Enter key to start."
 }
 
 function win:runUpdate()
@@ -20,6 +20,7 @@ function win:runUpdate()
     return
   end
 
+  computer.beep(800, 0.05)
   local inet = component.proxy(inetAddr)
   local dot = string.char(46)
   local USER = "serafimsoff-creator"
@@ -47,8 +48,7 @@ function win:runUpdate()
     return data
   end
 
-  -- 1. Обязательное обновление ядра /init.lua
-  self.status = "1/2 Downloading /init.lua..."
+  -- 1. Скачиваем /init.lua
   local initCode = download(RAW_URL .. "init" .. dot .. "lua")
   if not initCode or #initCode < 100 then
     self.status = "ERROR: Failed to download /init.lua!"
@@ -64,11 +64,10 @@ function win:runUpdate()
   OS.bootFS.write(hInit, initCode)
   OS.bootFS.close(hInit)
 
-  -- 2. Скачивание ВСЕХ файлов из папки /apps/ (включая сам update.lua)
-  self.status = "2/2 Scanning all files on GitHub..."
+  -- 2. Скачиваем все файлы из /apps/
   local json = download(API_URL)
   if not json or json == "" then
-    self.status = "WARNING: init.lua updated, but API limit hit for /apps/"
+    self.status = "WARNING: init.lua updated, API limit for /apps/"
     computer.beep(600, 0.2)
     return
   end
@@ -106,12 +105,18 @@ function win:draw(x, y, w)
 end
 
 function win:onClick(rx, ry)
-  if ry == 5 then
-    if rx >= 3 and rx <= 14 then
+  if ry >= 3 and ry <= 6 then
+    if rx >= 2 and rx <= 16 then
       self:runUpdate()
-    elseif rx >= 18 and rx <= 28 then
+    elseif rx >= 17 and rx <= 30 then
       computer.shutdown(true)
     end
+  end
+end
+
+function win:onKey(_, code)
+  if code == 28 then -- Enter
+    self:runUpdate()
   end
 end
 
