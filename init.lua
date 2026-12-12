@@ -153,7 +153,7 @@ function OS.inRect(px, py, x, y, w, h)
 end
 
 function OS.splitLines(str)
-  str = tostring(str or "")
+  if type(str) ~= "string" then str = tostring(str or "") end
   local res = {}
   local pos = 1
   local len = #str
@@ -170,6 +170,7 @@ function OS.splitLines(str)
   if #res == 0 then res = {""} end
   return res
 end
+
 
 
 -- ============================================================================
