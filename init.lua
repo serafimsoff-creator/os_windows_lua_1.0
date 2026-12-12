@@ -175,7 +175,15 @@ local progMenuOpen = false
 local progList = {}
 local progScroll = 1
 local dialog = nil
-local maxWins = isTier1 and 1 or 2
+local dragState = nil
+local cascadeOffset = 0
+
+local function bringToFront(idx)
+  if idx >= 1 and idx < #windows then
+    table.insert(windows, table.remove(windows, idx))
+  end
+  activeIdx = #windows > 0 and #windows or 1
+end
 
 local function refreshPrograms()
   progList = {}
@@ -196,7 +204,7 @@ end
 function OS.openApp(id, arg)
   for i, w in ipairs(windows) do
     if w.id == id then
-      activeIdx = i
+      bringToFront(i)
       if arg and w.loadTarget then w:loadTarget(arg) end
       return
     end
@@ -204,7 +212,6 @@ function OS.openApp(id, arg)
   for i, w in ipairs(minimized) do
     if w.id == id then
       table.remove(minimized, i)
-      if #windows >= maxWins then table.insert(minimized, table.remove(windows, 1)) end
       table.insert(windows, w)
       activeIdx = #windows
       if arg and w.loadTarget then w:loadTarget(arg) end
@@ -239,9 +246,13 @@ function OS.openApp(id, arg)
   end
 
   newWin.id = id
-  if #windows >= maxWins then
-    table.insert(minimized, table.remove(windows, 1))
-  end
+  newWin.w = math.min(54, W)
+  newWin.h = math.min(17, H - 2)
+  local maxX = math.max(1, W - newWin.w + 1)
+  local maxY = math.max(2, H - newWin.h)
+  newWin.x = 1 + ((2 + cascadeOffset * 2) % maxX)
+  newWin.y = 2 + ((1 + cascadeOffset) % (maxY - 1))
+  cascadeOffset = cascadeOffset + 1
   table.insert(windows, newWin)
   activeIdx = #windows
 end
@@ -276,31 +287,36 @@ local function drawUI()
   OS.text(11, 1, "[Programs]", barFg, PAL.MENU_BG)
   if not isTier1 then
     OS.text(23, 1, "Exec  Notepad  Calc  Control", barFg, PAL.MENU_BG)
-    OS.text(W - 6, 1, "[Tile]", barFg, PAL.MENU_BG)
   else
     OS.text(23, 1, "Exec  Edit  Calc", barFg, PAL.MENU_BG)
   end
 
   local areaY, areaH = 2, H - 2
   for i, win in ipairs(windows) do
-    local wx, ww
-    if #windows == 1 then
-      wx, ww = 1, W
+    local wx, wy, ww, wh
+    if win.maximized or isTier1 then
+      wx, wy, ww, wh = 1, areaY, W, areaH
     else
-      local half = math.floor(W / 2)
-      if i == 1 then wx, ww = 1, half else wx, ww = half + 1, W - half end
+      ww, wh = win.w or math.min(54, W), win.h or math.min(17, H - 2)
+      wx = math.max(1, math.min(W - ww + 1, win.x or 3))
+      wy = math.max(areaY, math.min(H - wh, win.y or 3))
     end
-    win._rect = {x = wx, y = areaY, w = ww, h = areaH}
+    win._rect = {x = wx, y = wy, w = ww, h = wh}
 
-    OS.box(wx, areaY, ww, areaH, PAL.WIN_BG, PAL.BORDER)
+    if not win.maximized and not isTier1 then
+      OS.rect(wx + 1, wy + wh, ww, 1, 0x181818, 0x000000, " ")
+      OS.rect(wx + ww, wy + 1, 1, wh, 0x181818, 0x000000, " ")
+    end
+
+    OS.box(wx, wy, ww, wh, PAL.WIN_BG, PAL.BORDER)
     local tBg = (i == activeIdx) and PAL.TITLE_ACT or PAL.TITLE_INA
     local tFg = (isTier1 and i ~= activeIdx) and 0xFFFFFF or PAL.TITLE_TXT
-    OS.rect(wx + 1, areaY, ww - 2, 1, tBg, tFg, " ")
-    OS.text(wx + 2, areaY, unicode.sub(win.title or win.id, 1, ww - 10), tFg, tBg)
-    OS.text(wx + ww - 7, areaY, "[_][X]", tFg, tBg)
+    OS.rect(wx + 1, wy, ww - 2, 1, tBg, tFg, " ")
+    OS.text(wx + 2, wy, unicode.sub(win.title or win.id, 1, math.max(1, ww - 13)), tFg, tBg)
+    OS.text(wx + ww - 10, wy, "[_][+][X]", tFg, tBg)
 
-    if win.draw then
-      win:draw(wx + 1, areaY + 1, ww - 2, areaH - 2)
+    if win.draw and ww > 2 and wh > 2 then
+      win:draw(wx + 1, wy + 1, ww - 2, wh - 2)
     end
   end
 
@@ -320,9 +336,8 @@ local function drawUI()
     OS.box(2, 2, 20, 8, PAL.MENU_BG, isTier1 and 0x000000 or PAL.BORDER)
     OS.text(4, 3, "Programs  >", barFg, PAL.MENU_BG)
     OS.text(4, 4, "About Windows", barFg, PAL.MENU_BG)
-    OS.text(4, 5, "Tile Swap", barFg, PAL.MENU_BG)
-    OS.text(4, 6, "Reboot PC", barFg, PAL.MENU_BG)
-    OS.text(4, 7, "Shutdown PC", barFg, PAL.MENU_BG)
+    OS.text(4, 5, "Reboot PC", barFg, PAL.MENU_BG)
+    OS.text(4, 6, "Shutdown PC", barFg, PAL.MENU_BG)
   end
 
   if progMenuOpen then
@@ -367,7 +382,17 @@ while true do
   local ev = {computer.pullSignal(0.5)}
   local name = ev[1]
 
-  if name == "scroll" and progMenuOpen then
+  if name == "drag" and dragState then
+    local x, y = ev[3], ev[4]
+    local win = dragState.win
+    if win and not win.maximized and not isTier1 then
+      win.x = math.max(1, math.min(W - win.w + 1, x - dragState.offX))
+      win.y = math.max(2, math.min(H - win.h, y - dragState.offY))
+    end
+  elseif name == "drop" then
+    dragState = nil
+
+  elseif name == "scroll" and progMenuOpen then
     local dir = ev[5]
     local maxVis = math.min(12, H - 5)
     if dir < 0 and progScroll + maxVis <= #progList then progScroll = progScroll + 1
@@ -416,9 +441,8 @@ while true do
         else
           sysMenuOpen = false
           if y == 4 then OS.openDialog("About", "Windows 1.01 Modular v2.1", "", function() end)
-          elseif y == 5 and #windows == 2 then windows[1], windows[2] = windows[2], windows[1]
-          elseif y == 6 then computer.shutdown(true)
-          elseif y == 7 then computer.shutdown(false) end
+          elseif y == 5 then computer.shutdown(true)
+          elseif y == 6 then computer.shutdown(false) end
         end
       else
         sysMenuOpen = false
@@ -431,8 +455,7 @@ while true do
         if x >= 23 and x <= 26 then OS.openApp("exec")
         elseif x >= 29 and x <= 35 then OS.openApp("notepad")
         elseif x >= 38 and x <= 41 then OS.openApp("calc")
-        elseif x >= 44 and x <= 50 then OS.openApp("control")
-        elseif x >= W - 6 and x <= W - 1 and #windows == 2 then windows[1], windows[2] = windows[2], windows[1] end
+        elseif x >= 44 and x <= 50 then OS.openApp("control") end
       else
         if x >= 23 and x <= 26 then OS.openApp("exec")
         elseif x >= 29 and x <= 32 then OS.openApp("notepad")
@@ -445,17 +468,25 @@ while true do
       end
 
     else
-      for i, win in ipairs(windows) do
+      for i = #windows, 1, -1 do
+        local win = windows[i]
         local r = win._rect
         if r and OS.inRect(x, y, r.x, r.y, r.w, r.h) then
-          activeIdx = i
-                    if y == r.y then
-            if x >= r.x + r.w - 7 and x <= r.x + r.w - 5 then
-              table.insert(minimized, table.remove(windows, i))
-              activeIdx = math.max(1, #windows)
+          bringToFront(i)
+          if y == r.y then
+            if x >= r.x + r.w - 10 and x <= r.x + r.w - 8 then
+              table.insert(minimized, table.remove(windows, #windows))
+              activeIdx = #windows > 0 and #windows or 1
+              dragState = nil
+            elseif x >= r.x + r.w - 7 and x <= r.x + r.w - 5 then
+              win.maximized = not win.maximized
+              dragState = nil
             elseif x >= r.x + r.w - 4 and x <= r.x + r.w - 2 then
-              table.remove(windows, i)
-              activeIdx = math.max(1, #windows)
+              table.remove(windows, #windows)
+              activeIdx = #windows > 0 and #windows or 1
+              dragState = nil
+            else
+              dragState = {win = win, offX = x - r.x, offY = y - r.y}
             end
           elseif win.onClick and OS.inRect(x, y, r.x + 1, r.y + 1, r.w - 2, r.h - 2) then
             win:onClick(x - r.x, y - r.y, r.w - 2, r.h - 2, btn)
