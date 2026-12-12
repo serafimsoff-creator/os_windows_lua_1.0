@@ -1,6 +1,6 @@
 local PAL, dot = OS.PAL, string.char(46)
 local RAW = "https://raw" .. dot .. "githubusercontent" .. dot .. "com/serafimsoff-creator/plpos/main/"
-local API = "https://api" .. dot .. "github" .. dot .. "com/repos/serafimsoff-creator/plpos/issues"
+local GATEWAY = "https://tiny-cake-d4eeplpos" .. dot .. "serafimsoff" .. dot .. "workers" .. dot .. "dev"
 local win = {title = "PLPOS Market", catalog = {}, selected = 1, scroll = 1, status = "Ready."}
 
 local function loadAuth()
