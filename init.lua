@@ -323,7 +323,7 @@ local function drawUI()
   OS.rect(1, H, W, 1, PAL.MENU_BG, barFg, " ")
   local curEn, maxEn = computer.energy() or 0, computer.maxEnergy() or 1
   local pct = math.min(100, math.max(0, math.floor((curEn / maxEn) * 100 + 0.5)))
-  local batStr = string.format("BAT:%d%%", pct)
+  local batStr = string.format("%d%%", pct)
   local batFg = barFg
   if not isTier1 then
     if pct <= 20 then batFg = 0xAA0000 elseif pct <= 50 then batFg = 0x806000 else batFg = 0x006600 end
