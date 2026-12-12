@@ -321,16 +321,27 @@ local function drawUI()
   end
 
   OS.rect(1, H, W, 1, PAL.MENU_BG, barFg, " ")
+  local curEn, maxEn = computer.energy() or 0, computer.maxEnergy() or 1
+  local pct = math.min(100, math.max(0, math.floor((curEn / maxEn) * 100 + 0.5)))
+  local batStr = string.format("BAT:%d%%", pct)
+  local batFg = barFg
+  if not isTier1 then
+    if pct <= 20 then batFg = 0xAA0000 elseif pct <= 50 then batFg = 0x806000 else batFg = 0x006600 end
+  end
+  local timeStr = (os and os.date) and os.date("%H:%M") or string.format("%02d:%02d", math.floor(computer.uptime() / 3600) % 24, math.floor(computer.uptime() / 60) % 60)
+  local rightBlock = string.format("| %s | %s | PLPOS", batStr, timeStr)
+  local rightX = W - unicode.len(rightBlock)
+  OS.text(rightX, H, rightBlock, barFg, PAL.MENU_BG)
+  OS.text(rightX + 2, H, batStr, batFg, PAL.MENU_BG)
   local tx = 2
   for _, mw in ipairs(minimized) do
     local tag = "[" .. (mw.title or mw.id) .. "]"
-    if tx + unicode.len(tag) < W - 12 then
+    if tx + unicode.len(tag) < rightX - 1 then
       OS.text(tx, H, tag, barFg, PAL.MENU_BG)
       mw._trayX = {tx, tx + unicode.len(tag) - 1}
       tx = tx + unicode.len(tag) + 1
     end
   end
-  OS.text(W - 12, H, "PLPOS", barFg, PAL.MENU_BG)
 
   if sysMenuOpen then
     OS.box(2, 2, 20, 8, PAL.MENU_BG, isTier1 and 0x000000 or PAL.BORDER)
