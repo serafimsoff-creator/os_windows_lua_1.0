@@ -11,13 +11,13 @@ local function loadAuth()
     win.user, win.token = d:match("user=([^\r\n]+)"), d:match("token=([^\r\n]+)")
   end
 end
+
 local function saveAuth()
   if not OS.bootFS then return end
   if not win.user then OS.bootFS.remove("/plpos_id.cfg") return end
   local f = OS.bootFS.open("/plpos_id.cfg", "w")
   if f then OS.bootFS.write(f, "user="..win.user.."\ntoken="..win.token.."\n") OS.bootFS.close(f) end
 end
-
 local function http(u, body, hdr)
   local ia = component.list("internet")()
   if not ia then return nil, "No Internet" end
@@ -30,6 +30,7 @@ local function http(u, body, hdr)
   pcall(r.close)
   return d
 end
+
 function win:fetchStore()
   local raw = http(RAW .. "store" .. dot .. "txt?t=" .. math.floor(computer.uptime() * 1000))
   if not raw then self.status = "Store load error" return end
@@ -40,7 +41,6 @@ function win:fetchStore()
   end
   self.selected, self.scroll, self.status = 1, 1, "Loaded " .. #self.catalog .. " apps."
 end
-
 function win:installApp(it)
   if not it then return end
   local c = http(RAW .. "apps/" .. it.file .. "?t=" .. math.floor(computer.uptime() * 1000))
