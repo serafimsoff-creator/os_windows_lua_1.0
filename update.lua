@@ -1,5 +1,5 @@
 -- ============================================================================
--- Windows 1.01 GitHub Updater (/apps/update.lua)
+-- PLPOS 1.0 GitHub Updater (/apps/update.lua)
 -- ============================================================================
 
 local PAL = OS.PAL
@@ -72,7 +72,7 @@ function win:runUpdate()
 end
 
 function win:draw(x, y, w)
-  OS.text(x + 2, y + 1, "Repository: serafimsoff-creator/os_windows_lua_1.0", PAL.WIN_FG, PAL.WIN_BG)
+  OS.text(x + 2, y + 1, "Repository: serafimsoff-creator/plpos", PAL.WIN_FG, PAL.WIN_BG)
   OS.text(x + 2, y + 3, "[Update Now]", PAL.HIGH_TXT, PAL.HIGHLIGHT)
   OS.text(x + 17, y + 3, "[Reboot PC]", PAL.WIN_FG, PAL.MENU_BG)
   OS.text(x + 2, y + 5, unicode.sub(self.status, 1, w - 4), PAL.ACCENT, PAL.WIN_BG)

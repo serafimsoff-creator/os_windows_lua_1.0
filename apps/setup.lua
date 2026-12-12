@@ -1,11 +1,11 @@
 -- ============================================================================
--- Windows 1.01 Standalone Installer (/apps/setup.lua)
+-- PLPOS 1.0 Standalone Installer (/apps/setup.lua)
 -- ============================================================================
 
 local PAL = OS.PAL
 
 local win = {
-  title = "Windows 1.01 Setup",
+  title = "PLPOS 1.0 Setup",
   drives = {},
   selected = 1,
   status = "Select target drive and click [Install]"
@@ -77,7 +77,7 @@ function win:installTo(target)
     dst.remove("/" .. item)
   end
   dst.makeDirectory("/apps")
-  pcall(dst.setLabel, "Windows 1.01")
+  pcall(dst.setLabel, "PLPOS 1.0")
 
   -- Копирование ядра /init.lua
   if not copyFile(OS.bootFS, "/init.lua", dst, "/init.lua") then

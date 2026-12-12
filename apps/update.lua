@@ -1,5 +1,5 @@
 -- ============================================================================
--- Windows 3.11 / 1.01 Full System Updater (/apps/update.lua)
+-- PLPOS 1.0 / 1.01 Full System Updater (/apps/update.lua)
 -- ============================================================================
 
 local PAL = OS.PAL
@@ -24,7 +24,7 @@ function win:runUpdate()
   local inet = component.proxy(inetAddr)
   local dot = string.char(46)
   local USER = "serafimsoff-creator"
-  local REPO = "os_windows_lua_1" .. dot .. "0"
+  local REPO = "plpos"
   local BRANCH = "main"
 
   local RAW_URL = "https://raw" .. dot .. "githubusercontent" .. dot .. "com/" .. USER .. "/" .. REPO .. "/" .. BRANCH .. "/"
@@ -97,7 +97,7 @@ function win:runUpdate()
 end
 
 function win:draw(x, y, w)
-  OS.text(x + 2, y + 1, "Repo: serafimsoff-creator/os_windows_lua_1.0", PAL.WIN_FG, PAL.WIN_BG)
+  OS.text(x + 2, y + 1, "Repo: serafimsoff-creator/plpos", PAL.WIN_FG, PAL.WIN_BG)
   OS.text(x + 2, y + 2, "Full Update: /init.lua + all /apps/*.lua", PAL.HIGHLIGHT, PAL.WIN_BG)
   OS.text(x + 2, y + 4, "[Update All]", PAL.HIGH_TXT, PAL.HIGHLIGHT)
   OS.text(x + 17, y + 4, "[Reboot PC]", PAL.WIN_FG, PAL.MENU_BG)

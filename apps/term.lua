@@ -1,7 +1,7 @@
 local PAL = OS.PAL
 local win = {
   title = "Lua Terminal",
-  history = {"Windows 1.01 Lua Shell", "Type Lua code and press Enter:"},
+  history = {"PLPOS 1.0 Lua Shell", "Type Lua code and press Enter:"},
   input = ""
 }
 

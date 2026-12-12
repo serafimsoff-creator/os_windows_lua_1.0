@@ -1,5 +1,5 @@
 local USER = "serafimsoff-creator"
-local REPO = "os_windows_lua_1.0"
+local REPO = "plpos"
 local BRANCH = "main"
 
 local component = require("component")
@@ -40,7 +40,7 @@ for addr in component.list("filesystem") do
 end
 
 term.clear()
-print("=== Windows 1.01 GitHub Installer ===")
+print("=== PLPOS 1.0 GitHub Installer ===")
 for i, d in ipairs(drives) do
   print(string.format("[%d] %s (%s...) - %d KB", i, d.label, d.addr:sub(1, 8), d.size))
 end
@@ -63,7 +63,7 @@ for _, item in ipairs(dst.list("/") or {}) do
   dst.remove("/" .. item)
 end
 dst.makeDirectory("/apps")
-pcall(dst.setLabel, "Windows 1.01")
+pcall(dst.setLabel, "PLPOS 1.0")
 
 for line in (listData .. "\n"):gmatch("(.-)\n") do
   local path = line:gsub("\r", ""):match("^%s*(.-)%s*$")

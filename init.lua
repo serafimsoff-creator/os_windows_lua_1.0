@@ -1,5 +1,5 @@
 -- ============================================================================
--- Windows 1.01 Modular Kernel v2.1 (Auto Tier 1/2/3 + Double Buffering)
+-- PLPOS 1.0 Modular Kernel v2.1 (Auto Tier 1/2/3 + Double Buffering)
 -- ============================================================================
 
 local gpu = component.proxy(component.list("gpu")())
@@ -268,7 +268,7 @@ local function bootSplash()
   OS.rect(cx + 1,  cy - 4, 9, 3, boxCol, 0xFFFFFF, " ")
   OS.rect(cx - 10, cy,     9, 3, boxCol, 0xFFFFFF, " ")
   OS.rect(cx + 1,  cy,     9, 3, boxCol, 0xFFFFFF, " ")
-  OS.text(cx - 10, cy + 4, "Windows 1.01 (" .. (isTier1 and "Tier 1" or "Color") .. ")", 0xFFFFFF, bg)
+  OS.text(cx - 10, cy + 4, "PLPOS 1.0 (" .. (isTier1 and "Tier 1" or "Color") .. ")", 0xFFFFFF, bg)
   flushScreen()
   local deadline = computer.uptime() + 0.8
   while computer.uptime() < deadline do
@@ -330,7 +330,7 @@ local function drawUI()
       tx = tx + unicode.len(tag) + 1
     end
   end
-  OS.text(W - 12, H, "Win 1.01", barFg, PAL.MENU_BG)
+  OS.text(W - 12, H, "PLPOS", barFg, PAL.MENU_BG)
 
   if sysMenuOpen then
     OS.box(2, 2, 20, 8, PAL.MENU_BG, isTier1 and 0x000000 or PAL.BORDER)
@@ -440,7 +440,7 @@ while true do
         if y == 3 then refreshPrograms() progMenuOpen = true
         else
           sysMenuOpen = false
-          if y == 4 then OS.openDialog("About", "Windows 1.01 Modular v2.1", "", function() end)
+          if y == 4 then OS.openDialog("About", "PLPOS 1.0 Modular v2.1", "", function() end)
           elseif y == 5 then computer.shutdown(true)
           elseif y == 6 then computer.shutdown(false) end
         end
