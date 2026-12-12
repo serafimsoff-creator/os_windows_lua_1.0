@@ -3,6 +3,7 @@ apps/chat.lua
 apps/clock.lua
 apps/control.lua
 apps/exec.lua
+apps/market.lua
 apps/mine.lua
 apps/notepad.lua
 apps/paint.lua
